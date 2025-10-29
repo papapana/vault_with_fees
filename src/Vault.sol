@@ -10,7 +10,7 @@ contract Vault is ERC20("LPSHARE", "LP") {
     using SafeERC20 for IERC20;
 
     IERC20 public assetToken;
-    address public dao = 0x5FbDB2315678afecb367f032d93F642f64180aa3;
+    address public dao;
     uint256 lastAssetAmount = 0; // share price with 18 decimals. Starts at 1
 
     event Mint(address indexed from, uint256 amountAsset, uint256 shares);
@@ -18,18 +18,9 @@ contract Vault is ERC20("LPSHARE", "LP") {
 
     error Slippage();
 
-    constructor(IERC20 _assetToken) {
+    constructor(IERC20 _assetToken, address _dao) {
         assetToken = _assetToken;
-    }
-
-    function _mintProtocolFeeWrong() internal {
-        uint256 currentAssetAmount = assetToken.balanceOf(address(this));
-        if (lastAssetAmount != 0 && currentAssetAmount > lastAssetAmount) {
-            uint256 profit = currentAssetAmount - lastAssetAmount;
-            uint256 fee = profit / 10; // 10% fee
-            uint256 sharesToMint = convertToShares(fee);
-            _mint(dao, sharesToMint);
-        }
+        dao = _dao;
     }
 
     function _mintProtocolFee() internal {
@@ -38,36 +29,16 @@ contract Vault is ERC20("LPSHARE", "LP") {
         uint256 profit = totalAssets > lastAssetAmount
             ? totalAssets - lastAssetAmount
             : 0;
-        // uint256 fee = profit / 10;
+
         if ((lastAssetAmount > 0) && (profit > 0)) {
             uint256 daoShares = Math.mulDiv(
                 totalShares,
                 profit,
                 9 * totalAssets + lastAssetAmount
             );
-            // uint256 daoShares = Math.mulDiv(
-            //     totalShares,
-            //     fee,
-            //     totalAssets - fee
-            // );
-            // uint256 daoShares = (totalShares * profit) /
-            //     ((totalAssets / 10) - profit);
             _mint(dao, daoShares);
         }
     }
-
-    // function _mintProtocolFee() internal {
-    //     uint256 currentAssetAmount = assetToken.balanceOf(address(this));
-    //     if (lastAssetAmount != 0 && currentAssetAmount > lastAssetAmount) {
-    //         uint256 profit = currentAssetAmount - lastAssetAmount;
-    //         uint256 numerator = profit * totalSupply();
-    //         // uint256 denominator = 10 * lastAssetAmount + 9 * profit;
-    //         uint256 denominator = 9 * currentAssetAmount + lastAssetAmount;
-    //         uint256 sharesToMint = numerator / denominator;
-    //         _mint(dao, sharesToMint);
-    //     }
-    // }
-
     /*
      * @dev transfer amount asset from msg.sender to contract, mint shares per share price
      * @param amount amount of assets to deposit
