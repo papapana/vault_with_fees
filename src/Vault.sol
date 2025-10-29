@@ -4,6 +4,7 @@ pragma solidity ^0.8.28;
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import "@openzeppelin/contracts/utils/math/Math.sol";
 
 contract Vault is ERC20("LPSHARE", "LP") {
     using SafeERC20 for IERC20;
@@ -34,11 +35,38 @@ contract Vault is ERC20("LPSHARE", "LP") {
     function _mintProtocolFee() internal {
         uint256 totalAssets = assetToken.balanceOf(address(this));
         uint256 totalShares = totalSupply();
-        uint256 profit = totalAssets - lastAssetAmount;
-        uint256 fee = profit / 10;
-        uint256 sharesToMint = totalShares * fee / (totalAssets - fee);
-        _mint(dao, sharesToMint);
+        uint256 profit = totalAssets > lastAssetAmount
+            ? totalAssets - lastAssetAmount
+            : 0;
+        // uint256 fee = profit / 10;
+        if ((lastAssetAmount > 0) && (profit > 0)) {
+            uint256 daoShares = Math.mulDiv(
+                totalShares,
+                profit,
+                9 * totalAssets + lastAssetAmount
+            );
+            // uint256 daoShares = Math.mulDiv(
+            //     totalShares,
+            //     fee,
+            //     totalAssets - fee
+            // );
+            // uint256 daoShares = (totalShares * profit) /
+            //     ((totalAssets / 10) - profit);
+            _mint(dao, daoShares);
+        }
     }
+
+    // function _mintProtocolFee() internal {
+    //     uint256 currentAssetAmount = assetToken.balanceOf(address(this));
+    //     if (lastAssetAmount != 0 && currentAssetAmount > lastAssetAmount) {
+    //         uint256 profit = currentAssetAmount - lastAssetAmount;
+    //         uint256 numerator = profit * totalSupply();
+    //         // uint256 denominator = 10 * lastAssetAmount + 9 * profit;
+    //         uint256 denominator = 9 * currentAssetAmount + lastAssetAmount;
+    //         uint256 sharesToMint = numerator / denominator;
+    //         _mint(dao, sharesToMint);
+    //     }
+    // }
 
     /*
      * @dev transfer amount asset from msg.sender to contract, mint shares per share price
