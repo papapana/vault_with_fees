@@ -44,26 +44,10 @@ contract VaultDepositTest is Test {
         vm.stopPrank();
 
         // Verify state changes
-        assertEq(
-            vault.balanceOf(user),
-            depositAmount,
-            "User should receive shares equal to deposit"
-        );
-        assertEq(
-            vault.totalSupply(),
-            depositAmount,
-            "Total supply should equal deposit"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            depositAmount,
-            "Vault should hold the tokens"
-        );
-        assertEq(
-            mockToken.balanceOf(user),
-            1000e18 - depositAmount,
-            "User balance should decrease"
-        );
+        assertEq(vault.balanceOf(user), depositAmount, "User should receive shares equal to deposit");
+        assertEq(vault.totalSupply(), depositAmount, "Total supply should equal deposit");
+        assertEq(mockToken.balanceOf(address(vault)), depositAmount, "Vault should hold the tokens");
+        assertEq(mockToken.balanceOf(user), 1000e18 - depositAmount, "User balance should decrease");
     }
 
     function test_deposit_ExecutionOrder_TransferBeforeCompute() public {
@@ -88,11 +72,7 @@ contract VaultDepositTest is Test {
         vault.deposit(depositAmount, expectedShares); // Should pass with correct order
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            expectedShares,
-            "Should receive correct shares based on pre-transfer balance"
-        );
+        assertEq(vault.balanceOf(user), expectedShares, "Should receive correct shares based on pre-transfer balance");
     }
 
     function test_deposit_ExecutionOrder_WouldFailWithWrongOrder() public {
@@ -124,15 +104,8 @@ contract VaultDepositTest is Test {
         vm.stopPrank();
 
         // Verify we got the correct (higher) amount, not the wrong order amount
-        assertEq(
-            vault.balanceOf(user),
-            correctShares,
-            "Should get correct shares, not wrong-order shares"
-        );
-        assertTrue(
-            vault.balanceOf(user) > wrongOrderShares,
-            "Correct order should give more shares"
-        );
+        assertEq(vault.balanceOf(user), correctShares, "Should get correct shares, not wrong-order shares");
+        assertTrue(vault.balanceOf(user) > wrongOrderShares, "Correct order should give more shares");
     }
 
     function test_deposit_SlippageProtection_ExactMin() public {
@@ -182,11 +155,7 @@ contract VaultDepositTest is Test {
         vault.deposit(depositAmount, lowerMin);
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            expectedShares,
-            "Should still get full amount even with lower min"
-        );
+        assertEq(vault.balanceOf(user), expectedShares, "Should still get full amount even with lower min");
     }
 
     function test_deposit_MultipleUsers_IndependentShares() public {
@@ -203,26 +172,10 @@ contract VaultDepositTest is Test {
         vault.deposit(200e18, 200e18);
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            100e18,
-            "First user should keep their shares"
-        );
-        assertEq(
-            vault.balanceOf(other),
-            200e18,
-            "Second user should get proportional shares"
-        );
-        assertEq(
-            vault.totalSupply(),
-            300e18,
-            "Total supply should be sum of all shares"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            300e18,
-            "Vault should hold all deposited tokens"
-        );
+        assertEq(vault.balanceOf(user), 100e18, "First user should keep their shares");
+        assertEq(vault.balanceOf(other), 200e18, "Second user should get proportional shares");
+        assertEq(vault.totalSupply(), 300e18, "Total supply should be sum of all shares");
+        assertEq(mockToken.balanceOf(address(vault)), 300e18, "Vault should hold all deposited tokens");
     }
 
     function test_deposit_ZeroAmount() public {
@@ -232,16 +185,8 @@ contract VaultDepositTest is Test {
         vault.deposit(0, 0);
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            0,
-            "Should mint 0 shares for 0 deposit"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            0,
-            "Vault should receive 0 tokens"
-        );
+        assertEq(vault.balanceOf(user), 0, "Should mint 0 shares for 0 deposit");
+        assertEq(mockToken.balanceOf(address(vault)), 0, "Vault should receive 0 tokens");
     }
 
     function test_deposit_InsufficientAllowance() public {
@@ -278,16 +223,8 @@ contract VaultDepositTest is Test {
         vault.deposit(100e18, 100e18);
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            100e18,
-            "Should get 1:1 shares despite pre-existing vault balance"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            150e18,
-            "Vault should have original + deposited"
-        );
+        assertEq(vault.balanceOf(user), 100e18, "Should get 1:1 shares despite pre-existing vault balance");
+        assertEq(mockToken.balanceOf(address(vault)), 150e18, "Vault should have original + deposited");
     }
 
     function test_deposit_RoundingDown_EdgeCase() public {
@@ -302,16 +239,8 @@ contract VaultDepositTest is Test {
         vault.deposit(1, 0); // Must accept 0 shares
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            0,
-            "Should receive 0 shares due to rounding"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            11,
-            "Vault should still receive the token"
-        );
+        assertEq(vault.balanceOf(user), 0, "Should receive 0 shares due to rounding");
+        assertEq(mockToken.balanceOf(address(vault)), 11, "Vault should still receive the token");
     }
 
     function test_deposit_MaxValues() public {
@@ -325,16 +254,8 @@ contract VaultDepositTest is Test {
         vault.deposit(largeAmount, largeAmount);
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            largeAmount,
-            "Should handle large deposits"
-        );
-        assertEq(
-            vault.totalSupply(),
-            largeAmount,
-            "Should handle large total supply"
-        );
+        assertEq(vault.balanceOf(user), largeAmount, "Should handle large deposits");
+        assertEq(vault.totalSupply(), largeAmount, "Should handle large total supply");
     }
 
     function test_deposit_EventEmission() public {
@@ -368,26 +289,10 @@ contract VaultDepositTest is Test {
         vault.deposit(depositAmount, depositAmount);
 
         // All changes should have occurred
-        assertEq(
-            mockToken.balanceOf(user),
-            initialUserTokens - depositAmount,
-            "User tokens decreased"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            initialVaultTokens + depositAmount,
-            "Vault tokens increased"
-        );
-        assertEq(
-            vault.balanceOf(user),
-            initialUserShares + depositAmount,
-            "User shares increased"
-        );
-        assertEq(
-            vault.totalSupply(),
-            initialTotalSupply + depositAmount,
-            "Total supply increased"
-        );
+        assertEq(mockToken.balanceOf(user), initialUserTokens - depositAmount, "User tokens decreased");
+        assertEq(mockToken.balanceOf(address(vault)), initialVaultTokens + depositAmount, "Vault tokens increased");
+        assertEq(vault.balanceOf(user), initialUserShares + depositAmount, "User shares increased");
+        assertEq(vault.totalSupply(), initialTotalSupply + depositAmount, "Total supply increased");
 
         vm.stopPrank();
     }

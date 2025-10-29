@@ -26,19 +26,14 @@ contract Vault is ERC20("LPSHARE", "LP") {
     function _mintProtocolFee() internal {
         uint256 totalAssets = assetToken.balanceOf(address(this));
         uint256 totalShares = totalSupply();
-        uint256 profit = totalAssets > lastAssetAmount
-            ? totalAssets - lastAssetAmount
-            : 0;
+        uint256 profit = totalAssets > lastAssetAmount ? totalAssets - lastAssetAmount : 0;
 
         if ((lastAssetAmount > 0) && (profit > 0)) {
-            uint256 daoShares = Math.mulDiv(
-                totalShares,
-                profit,
-                9 * totalAssets + lastAssetAmount
-            );
+            uint256 daoShares = Math.mulDiv(totalShares, profit, 9 * totalAssets + lastAssetAmount);
             _mint(dao, daoShares);
         }
     }
+
     /*
      * @dev transfer amount asset from msg.sender to contract, mint shares per share price
      * @param amount amount of assets to deposit
@@ -77,9 +72,7 @@ contract Vault is ERC20("LPSHARE", "LP") {
      * @dev gives the amount of shares an amount of asset is worth. Rounds down
      * @dev returns 1:1 with input if nothing has been minted
      */
-    function convertToShares(
-        uint256 amountAsset
-    ) public view returns (uint256) {
+    function convertToShares(uint256 amountAsset) public view returns (uint256) {
         uint256 balance = assetToken.balanceOf(address(this));
         if (totalSupply() == 0) {
             return amountAsset;
@@ -91,14 +84,10 @@ contract Vault is ERC20("LPSHARE", "LP") {
      * @dev gives the amount of asset an amount of shares is worth. Rounds down
      * @dev returns 1:1 if nothing has been minted
      */
-    function convertToAssets(
-        uint256 amountShares
-    ) public view returns (uint256) {
+    function convertToAssets(uint256 amountShares) public view returns (uint256) {
         if (totalSupply() == 0) {
             return amountShares;
         }
-        return
-            (amountShares * assetToken.balanceOf(address(this))) /
-            totalSupply();
+        return (amountShares * assetToken.balanceOf(address(this))) / totalSupply();
     }
 }

@@ -44,11 +44,7 @@ contract VaultWithdrawTest is Test {
         uint256 expectedAssets = 100e18;
 
         // Set up vault state: equal shares and assets (1:1 ratio)
-        vm.store(
-            address(vault),
-            TOTAL_SUPPLY_SLOT,
-            bytes32(uint256(shareAmount))
-        );
+        vm.store(address(vault), TOTAL_SUPPLY_SLOT, bytes32(uint256(shareAmount)));
         setUserShares(user, shareAmount);
         mockToken.mint(address(vault), expectedAssets);
 
@@ -59,16 +55,8 @@ contract VaultWithdrawTest is Test {
         // Verify state changes
         assertEq(vault.balanceOf(user), 0, "User should have no shares left");
         assertEq(vault.totalSupply(), 0, "Total supply should be 0");
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            0,
-            "Vault should have no tokens left"
-        );
-        assertEq(
-            mockToken.balanceOf(user),
-            expectedAssets,
-            "User should receive the assets"
-        );
+        assertEq(mockToken.balanceOf(address(vault)), 0, "Vault should have no tokens left");
+        assertEq(mockToken.balanceOf(user), expectedAssets, "User should receive the assets");
     }
 
     function test_withdraw_ExecutionOrder_TransferAfterBurn() public {
@@ -92,11 +80,7 @@ contract VaultWithdrawTest is Test {
 
         // If transfer happened before burn, this would be the behavior we verify against
         assertEq(vault.balanceOf(user), 0, "Shares should be burned");
-        assertEq(
-            mockToken.balanceOf(user),
-            expectedAssets,
-            "Should receive correct assets"
-        );
+        assertEq(mockToken.balanceOf(user), expectedAssets, "Should receive correct assets");
     }
 
     function test_withdraw_ExecutionOrder_ComputeBeforeTransfer() public {
@@ -118,22 +102,10 @@ contract VaultWithdrawTest is Test {
         vault.withdraw(shareAmount, expectedAssets);
         vm.stopPrank();
 
-        assertEq(
-            mockToken.balanceOf(user),
-            expectedAssets,
-            "Should receive assets calculated before any state changes"
-        );
+        assertEq(mockToken.balanceOf(user), expectedAssets, "Should receive assets calculated before any state changes");
         assertEq(vault.balanceOf(user), 0, "Shares should be burned");
-        assertEq(
-            vault.totalSupply(),
-            totalSupply - shareAmount,
-            "Total supply should decrease"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            vaultBalance - expectedAssets,
-            "Vault balance should decrease"
-        );
+        assertEq(vault.totalSupply(), totalSupply - shareAmount, "Total supply should decrease");
+        assertEq(mockToken.balanceOf(address(vault)), vaultBalance - expectedAssets, "Vault balance should decrease");
     }
 
     function test_withdraw_SlippageProtection_ExactMin() public {
@@ -191,11 +163,7 @@ contract VaultWithdrawTest is Test {
         vault.withdraw(shareAmount, lowerMin);
         vm.stopPrank();
 
-        assertEq(
-            mockToken.balanceOf(user),
-            expectedAssets,
-            "Should still get full amount even with lower min"
-        );
+        assertEq(mockToken.balanceOf(user), expectedAssets, "Should still get full amount even with lower min");
     }
 
     function test_withdraw_InsufficientShares() public {
@@ -221,16 +189,8 @@ contract VaultWithdrawTest is Test {
         vault.withdraw(0, 0);
         vm.stopPrank();
 
-        assertEq(
-            mockToken.balanceOf(user),
-            0,
-            "Should receive 0 assets for 0 shares"
-        );
-        assertEq(
-            vault.balanceOf(user),
-            100e18,
-            "User shares should remain unchanged"
-        );
+        assertEq(mockToken.balanceOf(user), 0, "Should receive 0 assets for 0 shares");
+        assertEq(vault.balanceOf(user), 100e18, "User shares should remain unchanged");
     }
 
     function test_withdraw_PartialWithdraw() public {
@@ -250,21 +210,9 @@ contract VaultWithdrawTest is Test {
         vault.withdraw(withdrawShares, expectedAssets);
         vm.stopPrank();
 
-        assertEq(
-            vault.balanceOf(user),
-            userShares - withdrawShares,
-            "Should have remaining shares"
-        );
-        assertEq(
-            mockToken.balanceOf(user),
-            expectedAssets,
-            "Should receive proportional assets"
-        );
-        assertEq(
-            vault.totalSupply(),
-            totalSupply - withdrawShares,
-            "Total supply should decrease by withdrawn amount"
-        );
+        assertEq(vault.balanceOf(user), userShares - withdrawShares, "Should have remaining shares");
+        assertEq(mockToken.balanceOf(user), expectedAssets, "Should receive proportional assets");
+        assertEq(vault.totalSupply(), totalSupply - withdrawShares, "Total supply should decrease by withdrawn amount");
     }
 
     function test_withdraw_RoundingDown_EdgeCase() public {
@@ -281,17 +229,9 @@ contract VaultWithdrawTest is Test {
         vault.withdraw(shareAmount, 0); // Must accept 0 assets due to rounding
         vm.stopPrank();
 
-        assertEq(
-            mockToken.balanceOf(user),
-            0,
-            "Should receive 0 assets due to rounding down"
-        );
+        assertEq(mockToken.balanceOf(user), 0, "Should receive 0 assets due to rounding down");
         assertEq(vault.balanceOf(user), 0, "Shares should still be burned");
-        assertEq(
-            vault.totalSupply(),
-            totalSupply - shareAmount,
-            "Total supply should decrease"
-        );
+        assertEq(vault.totalSupply(), totalSupply - shareAmount, "Total supply should decrease");
     }
 
     function test_withdraw_InsufficientVaultBalance() public {
@@ -328,27 +268,15 @@ contract VaultWithdrawTest is Test {
         vm.stopPrank();
 
         // Check User1's withdrawal
-        assertEq(
-            mockToken.balanceOf(user),
-            200e18,
-            "User1 should receive 200 assets"
-        );
+        assertEq(mockToken.balanceOf(user), 200e18, "User1 should receive 200 assets");
         assertEq(vault.balanceOf(user), 0, "User1 should have 0 shares left");
 
         // User2 should be unaffected
         assertEq(vault.balanceOf(other), 200e18, "User2 shares should remain");
 
         // Vault state should update correctly
-        assertEq(
-            vault.totalSupply(),
-            400e18,
-            "Total supply should decrease by User1's shares"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            800e18,
-            "Vault balance should decrease by transferred assets"
-        );
+        assertEq(vault.totalSupply(), 400e18, "Total supply should decrease by User1's shares");
+        assertEq(mockToken.balanceOf(address(vault)), 800e18, "Vault balance should decrease by transferred assets");
     }
 
     function test_withdraw_MaxValues() public {
@@ -363,11 +291,7 @@ contract VaultWithdrawTest is Test {
         vault.withdraw(largeShares, largeBalance);
         vm.stopPrank();
 
-        assertEq(
-            mockToken.balanceOf(user),
-            largeBalance,
-            "Should handle large withdrawals"
-        );
+        assertEq(mockToken.balanceOf(user), largeBalance, "Should handle large withdrawals");
         assertEq(vault.balanceOf(user), 0, "Should burn all shares");
     }
 
@@ -410,26 +334,10 @@ contract VaultWithdrawTest is Test {
         vm.stopPrank();
 
         // All changes should have occurred atomically
-        assertEq(
-            vault.balanceOf(user),
-            initialUserShares - shareAmount,
-            "User shares decreased"
-        );
-        assertEq(
-            vault.totalSupply(),
-            initialTotalSupply - shareAmount,
-            "Total supply decreased"
-        );
-        assertEq(
-            mockToken.balanceOf(user),
-            initialUserTokens + expectedAssets,
-            "User tokens increased"
-        );
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            initialVaultTokens - expectedAssets,
-            "Vault tokens decreased"
-        );
+        assertEq(vault.balanceOf(user), initialUserShares - shareAmount, "User shares decreased");
+        assertEq(vault.totalSupply(), initialTotalSupply - shareAmount, "Total supply decreased");
+        assertEq(mockToken.balanceOf(user), initialUserTokens + expectedAssets, "User tokens increased");
+        assertEq(mockToken.balanceOf(address(vault)), initialVaultTokens - expectedAssets, "Vault tokens decreased");
     }
 
     function test_withdraw_ZeroTotalSupplyReverts() public {

@@ -61,12 +61,7 @@ contract VaultProtocolFeeTest is Test {
 
         // DAO should own 10% of the profit
         uint256 expectedDaoValue = profit / 10; // 10% of 1000e18 = 100e18
-        assertApproxEqAbs(
-            daoValue,
-            expectedDaoValue,
-            1e18,
-            "DAO should own exactly 10% of profit"
-        );
+        assertApproxEqAbs(daoValue, expectedDaoValue, 1e18, "DAO should own exactly 10% of profit");
 
         // Share price after fee should reflect 90% increase for LPs
         // Original: 1000 assets / 1000 shares = 1.0
@@ -75,12 +70,7 @@ contract VaultProtocolFeeTest is Test {
         uint256 aliceValue = vault.convertToAssets(aliceShares);
         uint256 aliceProfit = aliceValue - (deposit - 1); // -1 for tiny withdrawal
 
-        assertApproxEqAbs(
-            aliceProfit,
-            (profit * 9) / 10,
-            1e18,
-            "Alice should get 90% of profit"
-        );
+        assertApproxEqAbs(aliceProfit, (profit * 9) / 10, 1e18, "Alice should get 90% of profit");
     }
 
     function test_protocolFee_formula_correctness() public {
@@ -114,12 +104,7 @@ contract VaultProtocolFeeTest is Test {
 
         // Check DAO received expected shares
         uint256 daoShares = vault.balanceOf(dao);
-        assertApproxEqAbs(
-            daoShares,
-            expectedSharesToMint,
-            1,
-            "DAO should receive calculated shares"
-        );
+        assertApproxEqAbs(daoShares, expectedSharesToMint, 1, "DAO should receive calculated shares");
 
         // Verify share price is correct after fee
         // New share price should give LPs 90% of the profit
@@ -127,12 +112,7 @@ contract VaultProtocolFeeTest is Test {
         uint256 aliceValue = vault.convertToAssets(aliceShares);
         uint256 expectedAliceValue = deposit + ((profit * 9) / 10);
 
-        assertApproxEqAbs(
-            aliceValue,
-            expectedAliceValue,
-            1e16,
-            "Alice should have 90% of profit value"
-        );
+        assertApproxEqAbs(aliceValue, expectedAliceValue, 1e16, "Alice should have 90% of profit value");
     }
 
     function test_protocolFee_multipleProfit_cycles() public {
@@ -147,7 +127,7 @@ contract VaultProtocolFeeTest is Test {
         uint256 totalExpectedDaoValue = 0;
 
         // Multiple profit cycles
-        for (uint i = 0; i < 3; i++) {
+        for (uint256 i = 0; i < 3; i++) {
             uint256 profit = 200e18;
             totalExpectedDaoValue += profit / 10; // 10% of each profit
 
@@ -165,12 +145,7 @@ contract VaultProtocolFeeTest is Test {
         uint256 daoShares = vault.balanceOf(dao);
         uint256 daoValue = vault.convertToAssets(daoShares);
 
-        assertApproxEqAbs(
-            daoValue,
-            totalExpectedDaoValue,
-            10e18,
-            "DAO should accumulate ~10% of all profits"
-        );
+        assertApproxEqAbs(daoValue, totalExpectedDaoValue, 10e18, "DAO should accumulate ~10% of all profits");
     }
 
     function test_protocolFee_noFee_onFirstDeposit() public {
@@ -235,12 +210,7 @@ contract VaultProtocolFeeTest is Test {
 
         // DAO should have received ~10% of profit
         uint256 daoBalance = mockToken.balanceOf(dao);
-        assertApproxEqAbs(
-            daoBalance,
-            profit / 10,
-            1e18,
-            "DAO should receive 10% of profit"
-        );
+        assertApproxEqAbs(daoBalance, profit / 10, 1e18, "DAO should receive 10% of profit");
     }
 
     function test_protocolFee_precision_edge_cases() public {
@@ -295,11 +265,6 @@ contract VaultProtocolFeeTest is Test {
         uint256 newPrice = vault.convertToAssets(1e18);
         uint256 expectedPrice = 1.9e18; // 90% increase
 
-        assertApproxEqAbs(
-            newPrice,
-            expectedPrice,
-            0.01e18,
-            "Share price should be ~1.9 after 100% profit and 10% fee"
-        );
+        assertApproxEqAbs(newPrice, expectedPrice, 0.01e18, "Share price should be ~1.9 after 100% profit and 10% fee");
     }
 }

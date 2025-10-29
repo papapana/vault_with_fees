@@ -33,21 +33,13 @@ contract VaultConvertToAssetsTest is Test {
         uint256 amountShares = 100e18;
         uint256 assets = vault.convertToAssets(amountShares);
 
-        assertEq(
-            assets,
-            amountShares,
-            "Should return 1:1 when totalSupply is 0"
-        );
+        assertEq(assets, amountShares, "Should return 1:1 when totalSupply is 0");
     }
 
     function test_convertToAssets_ZeroTotalSupply_ZeroInput() public {
         // Edge case: zero input with zero totalSupply
         uint256 assets = vault.convertToAssets(0);
-        assertEq(
-            assets,
-            0,
-            "Should return 0 for 0 input when totalSupply is 0"
-        );
+        assertEq(assets, 0, "Should return 0 for 0 input when totalSupply is 0");
     }
 
     function test_convertToAssets_EqualAssetAndSupply() public {
@@ -59,11 +51,7 @@ contract VaultConvertToAssetsTest is Test {
 
         // Should maintain 1:1 ratio
         uint256 assets = vault.convertToAssets(100e18);
-        assertEq(
-            assets,
-            100e18,
-            "Should return 1:1 when asset balance equals totalSupply"
-        );
+        assertEq(assets, 100e18, "Should return 1:1 when asset balance equals totalSupply");
     }
 
     function test_convertToAssets_MoreAssetsThanSupply() public {
@@ -76,11 +64,7 @@ contract VaultConvertToAssetsTest is Test {
         // Formula: amountShares * balance / totalSupply()
         // 100e18 * 1000e18 / 500e18 = 200e18
         uint256 assets = vault.convertToAssets(100e18);
-        assertEq(
-            assets,
-            200e18,
-            "Should return more assets when vault balance > totalSupply"
-        );
+        assertEq(assets, 200e18, "Should return more assets when vault balance > totalSupply");
     }
 
     function test_convertToAssets_FewerAssetsThanSupply() public {
@@ -93,11 +77,7 @@ contract VaultConvertToAssetsTest is Test {
         // Formula: amountShares * balance / totalSupply()
         // 100e18 * 1000e18 / 2000e18 = 50e18
         uint256 assets = vault.convertToAssets(100e18);
-        assertEq(
-            assets,
-            50e18,
-            "Should return fewer assets when vault balance < totalSupply"
-        );
+        assertEq(assets, 50e18, "Should return fewer assets when vault balance < totalSupply");
     }
 
     function test_convertToAssets_RoundingDown() public {
@@ -134,11 +114,7 @@ contract VaultConvertToAssetsTest is Test {
 
         // Formula: 1e18 * 2e30 / 1e30 = 2e18
         uint256 expected = (amountShares * largeBalance) / largeTotalSupply;
-        assertEq(
-            assets,
-            expected,
-            "Should handle large numbers without overflow"
-        );
+        assertEq(assets, expected, "Should handle large numbers without overflow");
         assertEq(assets, 2e18, "Should return double the shares amount");
     }
 
@@ -157,11 +133,7 @@ contract VaultConvertToAssetsTest is Test {
         mockToken.mint(address(vault), 500e18);
 
         uint256 assets = vault.convertToAssets(0);
-        assertEq(
-            assets,
-            0,
-            "Should return 0 for 0 shares regardless of ratios"
-        );
+        assertEq(assets, 0, "Should return 0 for 0 shares regardless of ratios");
     }
 
     function test_convertToAssets_VeryLargeBalance() public {
@@ -172,11 +144,7 @@ contract VaultConvertToAssetsTest is Test {
         // This should give a very high conversion rate
         uint256 assets = vault.convertToAssets(1);
         uint256 expected = (1 * 1000e18) / 1; // = 1000e18
-        assertEq(
-            assets,
-            expected,
-            "Should handle very large balance correctly"
-        );
+        assertEq(assets, expected, "Should handle very large balance correctly");
     }
 
     function test_convertToAssets_MaxSharesWithBalance() public {
@@ -187,11 +155,7 @@ contract VaultConvertToAssetsTest is Test {
         // With 1:1 ratio, large input should return same amount
         uint256 largeShares = 1e25; // Large but safe value
         uint256 assets = vault.convertToAssets(largeShares);
-        assertEq(
-            assets,
-            largeShares,
-            "Should handle large shares input when ratio is 1:1"
-        );
+        assertEq(assets, largeShares, "Should handle large shares input when ratio is 1:1");
     }
 
     function test_convertToAssets_PrecisionTest() public {
@@ -216,11 +180,7 @@ contract VaultConvertToAssetsTest is Test {
         // Each share is worth a lot of assets
         uint256 assets = vault.convertToAssets(1);
         uint256 expected = (1 * 1000e18) / 2; // = 500e18
-        assertEq(
-            assets,
-            expected,
-            "Should handle very small totalSupply correctly"
-        );
+        assertEq(assets, expected, "Should handle very small totalSupply correctly");
     }
 
     function test_convertToAssets_ExactDivision() public {

@@ -42,17 +42,9 @@ contract VaultSharePriceChangeTest is Test {
         vm.stopPrank();
 
         // Verify initial state
-        assertEq(
-            vault.balanceOf(alice),
-            1000e18,
-            "Alice should have 1000 shares"
-        );
+        assertEq(vault.balanceOf(alice), 1000e18, "Alice should have 1000 shares");
         assertEq(vault.totalSupply(), 1000e18, "Total supply should be 1000");
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            1000e18,
-            "Vault should hold 1000 tokens"
-        );
+        assertEq(mockToken.balanceOf(address(vault)), 1000e18, "Vault should hold 1000 tokens");
 
         // Protocol makes a profit by sending 500 tokens directly to vault
         // This simulates yield farming, trading profits, etc.
@@ -62,11 +54,7 @@ contract VaultSharePriceChangeTest is Test {
 
         // Now vault has 1500 tokens but still only 1000 shares outstanding
         // Share price: 1500 / 1000 = 1.5 tokens per share
-        assertEq(
-            mockToken.balanceOf(address(vault)),
-            1500e18,
-            "Vault should hold 1500 tokens after profit"
-        );
+        assertEq(mockToken.balanceOf(address(vault)), 1500e18, "Vault should hold 1500 tokens after profit");
 
         // Check protocol fee was minted to DAO
         uint256 daoSharesBefore = vault.balanceOf(dao);
@@ -81,10 +69,7 @@ contract VaultSharePriceChangeTest is Test {
 
         // Check protocol fee was minted
         uint256 daoSharesAfter = vault.balanceOf(dao);
-        assertTrue(
-            daoSharesAfter > daoSharesBefore,
-            "DAO should receive protocol fee shares"
-        );
+        assertTrue(daoSharesAfter > daoSharesBefore, "DAO should receive protocol fee shares");
 
         // With 10% protocol fee, Alice should get ~90% of the profit (450e18 instead of 500e18)
         uint256 aliceReceived = mockToken.balanceOf(alice) - 9000e18;
@@ -92,10 +77,7 @@ contract VaultSharePriceChangeTest is Test {
 
         // Alice gets 90% of profits due to 10% protocol fee dilution
         // Note: exact amount may vary due to when protocol fee is applied
-        assertTrue(
-            aliceProfit > 400e18 && aliceProfit < 500e18,
-            "Alice should get ~90% of profit after protocol fee"
-        );
+        assertTrue(aliceProfit > 400e18 && aliceProfit < 500e18, "Alice should get ~90% of profit after protocol fee");
         assertTrue(aliceProfit > 0, "Alice should have made a profit");
     }
 
@@ -121,10 +103,7 @@ contract VaultSharePriceChangeTest is Test {
 
         // After protocol fee is applied, the share calculation changes
         // We'll just verify Bob gets fewer shares than Alice for same deposit
-        assertTrue(
-            expectedBobShares < 1000e18,
-            "Bob should get fewer shares due to higher share price"
-        );
+        assertTrue(expectedBobShares < 1000e18, "Bob should get fewer shares due to higher share price");
 
         vm.startPrank(bob);
         mockToken.approve(address(vault), bobDeposit);
@@ -133,8 +112,7 @@ contract VaultSharePriceChangeTest is Test {
 
         // Just verify Bob got the shares (exact amount will vary due to protocol fee)
         assertTrue(
-            vault.balanceOf(bob) < vault.balanceOf(alice),
-            "Bob should have fewer shares than Alice for same deposit"
+            vault.balanceOf(bob) < vault.balanceOf(alice), "Bob should have fewer shares than Alice for same deposit"
         );
     }
 
@@ -208,10 +186,8 @@ contract VaultSharePriceChangeTest is Test {
 
         // === Calculate profits ===
         // Profit = what they received - what they deposited
-        uint256 aliceReceived = mockToken.balanceOf(alice) -
-            (10000e18 - aliceDeposit);
-        uint256 bobReceived = mockToken.balanceOf(bob) -
-            (10000e18 - bobDeposit);
+        uint256 aliceReceived = mockToken.balanceOf(alice) - (10000e18 - aliceDeposit);
+        uint256 bobReceived = mockToken.balanceOf(bob) - (10000e18 - bobDeposit);
 
         uint256 aliceProfit = aliceReceived - aliceDeposit;
         uint256 bobProfit = bobReceived - bobDeposit;
@@ -227,10 +203,7 @@ contract VaultSharePriceChangeTest is Test {
         assertTrue(bobProfit > 0, "Bob should make a profit");
 
         // Alice should make more profit than Bob
-        assertTrue(
-            aliceProfit > bobProfit,
-            "Alice should make more profit than Bob"
-        );
+        assertTrue(aliceProfit > bobProfit, "Alice should make more profit than Bob");
 
         // Total profits should approximately equal protocol profits
         uint256 totalProfitsDistributed = aliceProfit + bobProfit;
@@ -272,16 +245,8 @@ contract VaultSharePriceChangeTest is Test {
         vm.stopPrank();
 
         // Both should get back exactly what they deposited
-        assertEq(
-            mockToken.balanceOf(alice),
-            10000e18,
-            "Alice should get back her original balance"
-        );
-        assertEq(
-            mockToken.balanceOf(bob),
-            10000e18,
-            "Bob should get back his original balance"
-        );
+        assertEq(mockToken.balanceOf(alice), 10000e18, "Alice should get back her original balance");
+        assertEq(mockToken.balanceOf(bob), 10000e18, "Bob should get back his original balance");
     }
 
     function test_profit_beforeAnyDeposits_firstDepositorGetsAll() public {
@@ -307,14 +272,9 @@ contract VaultSharePriceChangeTest is Test {
         vault.withdraw(aliceShares, expectedAssets);
         vm.stopPrank();
 
-        uint256 aliceReceived = mockToken.balanceOf(alice) -
-            (10000e18 - aliceDeposit);
+        uint256 aliceReceived = mockToken.balanceOf(alice) - (10000e18 - aliceDeposit);
         uint256 aliceProfit = aliceReceived - aliceDeposit;
-        assertEq(
-            aliceProfit,
-            initialProfit,
-            "Alice should get all pre-existing profit"
-        );
+        assertEq(aliceProfit, initialProfit, "Alice should get all pre-existing profit");
     }
 
     function test_massiveProfit_sharePriceIncrease() public {
@@ -342,14 +302,8 @@ contract VaultSharePriceChangeTest is Test {
         vault.deposit(deposit, 0); // Use 0 to avoid slippage issues
         vm.stopPrank();
 
-        assertTrue(
-            vault.balanceOf(bob) < 20e18,
-            "Bob should get fewer shares due to high share price"
-        );
-        assertTrue(
-            vault.balanceOf(alice) > vault.balanceOf(bob) * 5,
-            "Alice should have more than 5x Bob's shares"
-        );
+        assertTrue(vault.balanceOf(bob) < 20e18, "Bob should get fewer shares due to high share price");
+        assertTrue(vault.balanceOf(alice) > vault.balanceOf(bob) * 5, "Alice should have more than 5x Bob's shares");
 
         // Both withdraw
         vm.startPrank(alice);
@@ -362,21 +316,14 @@ contract VaultSharePriceChangeTest is Test {
         vault.withdraw(bobShares, vault.convertToAssets(bobShares));
         vm.stopPrank();
 
-        uint256 aliceReceived = mockToken.balanceOf(alice) -
-            (10000e18 - deposit);
+        uint256 aliceReceived = mockToken.balanceOf(alice) - (10000e18 - deposit);
         uint256 bobReceived = mockToken.balanceOf(bob) - (10000e18 - deposit);
         uint256 aliceProfit = aliceReceived - deposit;
         uint256 bobProfit = bobReceived - deposit;
 
         // Alice should capture most of the massive profit
-        assertTrue(
-            aliceProfit > 800e18,
-            "Alice should get most of the 1000e18 profit after protocol fee"
-        );
+        assertTrue(aliceProfit > 800e18, "Alice should get most of the 1000e18 profit after protocol fee");
         assertTrue(bobProfit >= 0, "Bob should at least break even");
-        assertTrue(
-            aliceProfit > bobProfit * 5,
-            "Alice's profit should be much larger than Bob's"
-        );
+        assertTrue(aliceProfit > bobProfit * 5, "Alice's profit should be much larger than Bob's");
     }
 }
